@@ -1189,9 +1189,12 @@
       checkout.setAttribute('aria-disabled', String(checkoutDisabled));
       checkout.tabIndex = checkoutDisabled ? -1 : 0;
 
-      const messageItems = itemsToRender.filter(({ product }) => product).map(({ item, product }) =>
-        `• ${item.quantity} x ${product.name}${item.size ? ` (talle ${item.size})` : ''}${productColorVariant(product, item.colorVariantId) ? ` (${productColorVariant(product, item.colorVariantId).color})` : ''} — ${formatMoney(productPrice(product, item.colorVariantId) * item.quantity)}`
-      );
+      const messageItems = itemsToRender.filter(({ product }) => product).map(({ item, product }) => {
+        const variant = productColorVariant(product, item.colorVariantId);
+        const itemLine = `• ${item.quantity} x ${product.name}${item.size ? ` (talle ${item.size})` : ''}${variant ? ` (${variant.color})` : ''} — ${formatMoney(productPrice(product, item.colorVariantId) * item.quantity)}`;
+        const photoUrl = productPhotos(product, item.colorVariantId).find(photo => photo.startsWith('https://'));
+        return photoUrl ? `${itemLine}\n  Foto: ${photoUrl}` : itemLine;
+      });
       const message = [
         'Hola Sthefy Joyas, quisiera solicitar este pedido:',
         ...messageItems,
