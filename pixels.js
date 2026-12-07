@@ -2,7 +2,7 @@
 // Para activarlos, pegá los ID entre las comillas. Si quedan vacíos, no se carga nada.
 window.TRACKING_CONFIG = {
   metaPixelId: '1604149171516966',// Ej: '123456789012345' (Administrador de eventos de Meta)
-  tiktokPixelId: ''  // Ej: 'C4AB12CD34EF56GH78IJ' (TikTok Ads Manager → Eventos web)
+  tiktokPixelId: 'DCBEHHBC77U0JHC47120'// Ej: 'C4AB12CD34EF56GH78IJ' (TikTok Ads Manager → Eventos web)
 };
 
 (function () {
