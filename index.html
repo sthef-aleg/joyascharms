@@ -1164,6 +1164,20 @@
       document.getElementById('cart-dock').classList.toggle('hidden', count === 0);
     }
 
+    // Mismo identificador que usa el catálogo automático (netlify/functions/catalogo.mjs),
+    // para que Meta y TikTok relacionen cada evento con su producto.
+    function catalogContentId(product, colorVariantId = '') {
+      const sku = product.sku;
+      const skuIsUnique = sku && allProducts.filter(item => item.sku === sku).length === 1;
+      const baseId = String(skuIsUnique ? sku : product.id);
+      const variants = Array.isArray(product.colorVariants) ? product.colorVariants.filter(v => v && v.id) : [];
+      if (!variants.length) return baseId.slice(0, 100);
+      const variant = variants.find(v => v.id === colorVariantId)
+        || variants.find(v => Number(v.stock) > 0)
+        || variants[0];
+      return `${baseId}-${variant.id}`.slice(0, 100);
+    }
+
     function addProductToCart(product, size = '', colorVariantId = '', quantity = 1, shouldRender = true) {
       if (!product || (product.hasSizes && !size) || (product.colorVariants?.length && !colorVariantId)) {
         alert(product?.colorVariants?.length && !colorVariantId ? 'Selecciona un color para agregar este producto.' : product?.hasSizes && !size ? 'Selecciona un talle para agregar este producto.' : 'No se encontró el producto.');
@@ -1180,7 +1194,7 @@
       if (existing) existing.quantity += quantity;
       else cart.push({ productId: product.id, size, colorVariantId, quantity });
       window.trackStoreEvent?.('AddToCart', [{
-        id: product.sku || product.id,
+        id: catalogContentId(product, colorVariantId),
         name: product.name,
         price: productPrice(product, colorVariantId),
         quantity
@@ -1919,7 +1933,7 @@
     window.openProductModal = function(id, colorVariantId = '') {
       const p = allProducts.find(item => item.id === id);
       if (!p) return;
-      window.trackStoreEvent?.('ViewContent', [{ id: p.sku || p.id, name: p.name, price: productPrice(p, colorVariantId), quantity: 1 }]);
+      window.trackStoreEvent?.('ViewContent', [{ id: catalogContentId(p, colorVariantId), name: p.name, price: productPrice(p, colorVariantId), quantity: 1 }]);
 
       document.getElementById('modal-sku').textContent = `CÓDIGO: ${p.sku}`;
       document.getElementById('modal-name').textContent = p.name;
@@ -2009,7 +2023,7 @@
       if (link.id === 'send-cart-whatsapp' && href.includes('wa.me')) {
         const items = cart.map(item => {
           const product = allProducts.find(entry => entry.id === item.productId);
-          return product ? { id: product.sku || product.id, name: product.name, price: productPrice(product, item.colorVariantId), quantity: item.quantity } : null;
+          return product ? { id: catalogContentId(product, item.colorVariantId), name: product.name, price: productPrice(product, item.colorVariantId), quantity: item.quantity } : null;
         }).filter(Boolean);
         window.trackStoreEvent?.('InitiateCheckout', items);
       } else if (href.includes('wa.me') || href.includes('chat.whatsapp.com')) {
