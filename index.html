@@ -256,10 +256,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-4">
         <a href="#" class="flex items-center gap-3">
-          <img src="https://sthefyjoyasprod.web.app/assets/aistudio/J_e_w_e_l_s_joyas_6a287bcc.png" alt="THEFY Jewels | Paraguay" class="brand-logo">
+          <img src="https://sthefyjoyasprod.web.app/assets/aistudio/J_e_w_e_l_s_joyas_6a287bcc.png" alt="STHEFY Jewels | Paraguay" class="brand-logo">
           <div class="min-w-0">
             <div class="flex items-baseline gap-2">
-              <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-amber-100">THEFY Jewels</span>
+              <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-amber-100">STHEFY Jewels</span>
             </div>
             <p class="brand-detail hidden text-[10px] sm:block sm:text-[11px] sm:leading-snug text-stone-200">Joyas en Acero Quirúrgico 316L &amp; Bijouterie Fina</p>
           </div>
@@ -489,6 +489,18 @@
       <p class="text-center text-[10px] text-stone-400 sm:hidden">Desliza para descubrir más categorías →</p>
     </div>
 
+    <div id="charms-category-info" class="hidden rounded-2xl border border-[#e1e8dd] bg-gradient-to-r from-[#edf1e8] to-white p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="max-w-3xl text-sm leading-relaxed text-stone-700">
+          <span class="font-semibold text-[#2d3d27]">¿Qué son los charms?</span>
+          Son dijes que se agregan a una pulsera Italian Charms para personalizarla con tus diseños favoritos.
+        </p>
+        <button id="open-charms-builder-from-category" type="button" aria-expanded="false" aria-controls="italian-charms-builder" class="store-focus shrink-0 rounded-full bg-[#2d3d27] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1e2a1a]">
+          Armar mi pulsera
+        </button>
+      </div>
+    </div>
+
     <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
       <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3 animate-pulse"><div class="aspect-square bg-stone-200 rounded-xl"></div><div class="h-4 bg-stone-200 rounded w-3/4"></div><div class="h-5 bg-stone-200 rounded w-1/2"></div></div>
       <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3 animate-pulse"><div class="aspect-square bg-stone-200 rounded-xl"></div><div class="h-4 bg-stone-200 rounded w-3/4"></div><div class="h-5 bg-stone-200 rounded w-1/2"></div></div>
@@ -604,7 +616,7 @@
           <span>Total estimado</span>
           <span id="cart-total" class="font-serif text-xl text-[#2d3d27]">₲ 0</span>
         </div>
-        <p class="text-xs leading-relaxed text-stone-500">El pedido se confirma por WhatsApp. Este carrito no reserva stock; la disponibilidad se verifica al confirmar.</p>
+        <p class="text-xs leading-relaxed text-stone-500">El pedido se confirma por WhatsApp. Este carrito no reserva stock; la disponibilidad se verifica al confirmar. El mensaje incluye enlaces para abrir las fotos de las piezas.</p>
         <a id="send-cart-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="store-focus pointer-events-none opacity-50 w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">
           Enviar pedido por WhatsApp
         </a>
@@ -730,11 +742,16 @@
     let activeModalPhotoIndex = 0;
     let modalSelectedVariantQuantities = new Map();
     let italianCharmsBaseMode = 'own';
+    let italianCharmsBuilderTrigger = null;
     let selectedItalianCharmsBaseId = '';
     let selectedItalianCharmsBaseVariantId = '';
     const italianCharmSelection = new Map();
     const italianCharmOrder = [];
     const whatsappPhone = '595973779707';
+    const sharedPhotoParams = new URLSearchParams(window.location.search);
+    const sharedPhotoProductId = sharedPhotoParams.get('foto') || '';
+    const sharedPhotoVariantId = sharedPhotoParams.get('color') || '';
+    let sharedPhotoOpened = false;
     let customerUser = null;
     let customerAuthMode = 'login';
     let customerProfileCreatedAt = '';
@@ -748,11 +765,14 @@
       pulseras_italianos: 'Pulseras Italian Charms',
       tobilleras: 'Tobilleras',
       dijes: 'Dijes & Medallas',
-      charms_italianos: 'Charms Italianos',
+      charms_italianos: 'Charms',
       sets: 'Sets & Conjuntos',
       relojes: 'Relojes',
       accesorios: 'Accesorios'
     };
+
+    const isItalianCharmsProduct = product =>
+      product.category === 'charms_italianos' || product.category === 'pulseras_italianos';
 
     const materialLabels = {
       acero_quirurgico_316l: 'Acero Quirúrgico 316L',
@@ -1061,6 +1081,16 @@
       return photos.length ? photos : [product.imageUrl].filter(Boolean);
     }
 
+    function productPhotoLink(product, colorVariantId = '') {
+      const canonicalUrl = document.querySelector('link[rel="canonical"]')?.href;
+      if (!canonicalUrl) throw new Error('Canonical storefront URL is missing.');
+
+      const url = new URL(canonicalUrl);
+      url.searchParams.set('foto', product.id);
+      if (colorVariantId) url.searchParams.set('color', colorVariantId);
+      return url.toString();
+    }
+
     function productPhotoSlides(product) {
       const variants = Array.isArray(product.colorVariants) ? product.colorVariants : [];
       const slides = variants.flatMap((variant, variantIndex) => {
@@ -1180,6 +1210,15 @@
 
         const row = document.createElement('div');
         row.className = 'flex items-center gap-3 border border-stone-200 rounded-xl p-3';
+        const photoUrl = productPhotos(product, item.colorVariantId)[0];
+        if (photoUrl) {
+          const image = document.createElement('img');
+          image.src = photoUrl;
+          image.alt = product.name;
+          image.loading = 'lazy';
+          image.className = 'h-14 w-14 shrink-0 rounded-lg bg-stone-100 object-cover';
+          row.appendChild(image);
+        }
         const details = document.createElement('div');
         details.className = 'flex-1 min-w-0';
         const name = document.createElement('p');
@@ -1230,8 +1269,9 @@
       const messageItems = itemsToRender.filter(({ product }) => product).map(({ item, product }) => {
         const variant = productColorVariant(product, item.colorVariantId);
         const itemLine = `• ${item.quantity} x ${product.name}${item.size ? ` (talle ${item.size})` : ''}${variant ? ` (${variant.color})` : ''} — ${formatMoney(productPrice(product, item.colorVariantId) * item.quantity)}`;
-        const photoUrl = productPhotos(product, item.colorVariantId).find(photo => photo.startsWith('https://'));
-        return photoUrl ? `${itemLine}\n  Foto: ${photoUrl}` : itemLine;
+        const hasPhoto = productPhotos(product, item.colorVariantId).some(photo => photo.startsWith('https://'));
+        const photoLink = hasPhoto ? productPhotoLink(product, item.colorVariantId) : '';
+        return photoLink ? `${itemLine}\n  Foto del producto (abrir): ${photoLink}` : itemLine;
       });
       const message = [
         'Hola Sthefy Joyas, quisiera solicitar este pedido:',
@@ -1571,7 +1611,6 @@
       collares: '📿',
       aros: '🌙',
       pulseras: '♡',
-      pulseras_italianos: '🪄',
       tobilleras: '☀️',
       dijes: '💖',
       charms_italianos: '🌸',
@@ -1584,12 +1623,17 @@
       const pillsContainer = document.getElementById('category-pills');
       pillsContainer.innerHTML = '';
 
-      const counts = { todos: allProducts.length };
+      const counts = {
+        todos: allProducts.filter(product => !isItalianCharmsProduct(product)).length,
+        charms_italianos: allProducts.filter(isItalianCharmsProduct).length
+      };
       allProducts.forEach(p => {
-        counts[p.category] = (counts[p.category] || 0) + 1;
+        if (!isItalianCharmsProduct(p)) {
+          counts[p.category] = (counts[p.category] || 0) + 1;
+        }
       });
 
-      const categoriesToShow = ['todos', 'anillos', 'collares', 'aros', 'pulseras', 'pulseras_italianos', 'tobilleras', 'dijes', 'charms_italianos', 'sets', 'relojes', 'accesorios'];
+      const categoriesToShow = ['todos', 'anillos', 'collares', 'aros', 'pulseras', 'tobilleras', 'dijes', 'charms_italianos', 'sets', 'relojes', 'accesorios'];
 
       categoriesToShow.forEach(cat => {
         const count = counts[cat] || 0;
@@ -1604,10 +1648,14 @@
         if (isSelected) btn.classList.add('ring-2', 'ring-[#d4af37]', 'ring-offset-1');
         btn.innerHTML = `<span class="category-chip-icon text-sm" aria-hidden="true">${categoryIcons[cat] || '✨'}</span><span>${categoryLabels[cat] || cat}</span><span class="rounded-full px-1.5 py-0.5 text-[10px] ${isSelected ? 'bg-white/15' : 'bg-stone-200/70'}">${count}</span>`;
         btn.onclick = () => {
+          if (cat !== 'charms_italianos') setItalianCharmsBuilderOpen(false, false);
           selectedCategory = cat;
           renderCategories();
           renderProducts();
-          document.getElementById('products-grid').scrollIntoView({
+          const target = cat === 'charms_italianos'
+            ? document.getElementById('charms-category-info')
+            : document.getElementById('products-grid');
+          target.scrollIntoView({
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
             block: 'start'
           });
@@ -1620,9 +1668,15 @@
       const grid = document.getElementById('products-grid');
       const emptyState = document.getElementById('empty-state');
       const countBadge = document.getElementById('product-count-badge');
+      document.getElementById('charms-category-info').classList.toggle(
+        'hidden',
+        selectedCategory !== 'charms_italianos'
+      );
 
       const filtered = allProducts.filter(p => {
-        if (selectedCategory !== 'todos' && p.category !== selectedCategory) return false;
+        if (selectedCategory === 'todos' && isItalianCharmsProduct(p)) return false;
+        if (selectedCategory === 'charms_italianos' && !isItalianCharmsProduct(p)) return false;
+        if (selectedCategory !== 'todos' && selectedCategory !== 'charms_italianos' && p.category !== selectedCategory) return false;
         const variants = Array.isArray(p.colorVariants) ? p.colorVariants : [];
         const hasStock = variants.length
           ? variants.some(variant => Number(variant.stock) > 0)
@@ -1834,7 +1888,7 @@
       document.getElementById('modal-whatsapp-btn').href = `https://wa.me/${whatsappPhone}?text=${waText}`;
     }
 
-    window.openProductModal = function(id) {
+    window.openProductModal = function(id, colorVariantId = '') {
       const p = allProducts.find(item => item.id === id);
       if (!p) return;
 
@@ -1844,7 +1898,8 @@
       document.getElementById('modal-material').textContent = materialLabels[p.material] || 'Acero Quirúrgico 316L';
       document.getElementById('modal-description').textContent = p.description || 'Pieza forjada en acero quirúrgico 316L hipoalergénico. Resiste el agua dulce, salada, perfumes y cremas sin oxidarse ni perder brillo.';
       activeModalProductId = p.id;
-      activeModalColorVariantId = p.colorVariants?.find(variant => Number(variant.stock) > 0)?.id
+      activeModalColorVariantId = p.colorVariants?.find(variant => String(variant.id) === String(colorVariantId))?.id
+        || p.colorVariants?.find(variant => Number(variant.stock) > 0)?.id
         || p.colorVariants?.[0]?.id
         || '';
       activeModalPhotoIndex = 0;
@@ -2058,22 +2113,29 @@
       renderModalPhotos(product);
     });
 
-    function setItalianCharmsBuilderOpen(isOpen) {
+    function setItalianCharmsBuilderOpen(isOpen, restoreFocus = true) {
       const builder = document.getElementById('italian-charms-builder');
-      const toggle = document.getElementById('toggle-charms-builder');
+      const triggers = document.querySelectorAll('#toggle-charms-builder, #open-charms-builder-from-category');
+      const wasOpen = !builder.classList.contains('hidden');
       builder.classList.toggle('hidden', !isOpen);
-      toggle.setAttribute('aria-expanded', String(isOpen));
+      triggers.forEach(trigger => trigger.setAttribute('aria-expanded', String(isOpen)));
       if (isOpen) {
         builder.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById('charms-builder-title').focus({ preventScroll: true });
-      } else {
-        toggle.focus({ preventScroll: true });
+      } else if (wasOpen && restoreFocus) {
+        italianCharmsBuilderTrigger?.focus({ preventScroll: true });
       }
+      if (!isOpen) italianCharmsBuilderTrigger = null;
     }
 
-    document.getElementById('toggle-charms-builder').addEventListener('click', () => {
-      const isOpen = document.getElementById('italian-charms-builder').classList.contains('hidden');
-      setItalianCharmsBuilderOpen(isOpen);
+    document.getElementById('toggle-charms-builder').addEventListener('click', event => {
+      italianCharmsBuilderTrigger = event.currentTarget;
+      const isOpen = !document.getElementById('italian-charms-builder').classList.contains('hidden');
+      setItalianCharmsBuilderOpen(!isOpen);
+    });
+    document.getElementById('open-charms-builder-from-category').addEventListener('click', event => {
+      italianCharmsBuilderTrigger = event.currentTarget;
+      setItalianCharmsBuilderOpen(true);
     });
     document.getElementById('close-charms-builder').addEventListener('click', () => setItalianCharmsBuilderOpen(false));
     document.querySelector('a[href="#products-grid"]').addEventListener('click', () => setItalianCharmsBuilderOpen(false));
@@ -2385,6 +2447,15 @@
 
         renderCategories();
         renderProducts();
+        if (sharedPhotoProductId && !sharedPhotoOpened) {
+          const sharedPhotoProduct = allProducts.find(product =>
+            String(product.id) === sharedPhotoProductId
+          );
+          if (sharedPhotoProduct) {
+            sharedPhotoOpened = true;
+            window.openProductModal(sharedPhotoProduct.id, sharedPhotoVariantId);
+          }
+        }
       }, (error) => {
         console.error('Firestore listener error:', error);
         syncStatusEl.textContent = 'Modo catálogo local activo';
