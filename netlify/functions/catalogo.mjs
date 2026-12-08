@@ -82,14 +82,48 @@ function productImages(product) {
   return [...new Set([...validImages(product.imageUrls), ...validImages([product.imageUrl])])];
 }
 
+// Si el nombre o la descripción contradicen el material cargado (acero 304, chapado,
+// aleación…), el catálogo no afirma 316L ni promete "hipoalergénico" o "resistente al agua".
+const CONTRADICE_MATERIAL = /\b304\b|\b18 ?k\b|chapad|enchapad|ba[ñn]o|recubrimiento|aleaci|titanio|lat[oó]n|bronce|zamak|cobre/i;
+
+function materialInfo(product) {
+  const text = `${product.name || ''} ${product.description || ''}`;
+  const contradice = CONTRADICE_MATERIAL.test(text);
+  let label = MATERIAL_LABELS[product.material] || '';
+  if (/aleaci/i.test(text)) label = 'Aleación metálica';
+  else if (contradice && product.material === 'acero_quirurgico_316l') {
+    if (/chapad|enchapad|ba[ñn]o|recubrimiento|\b18 ?k\b/i.test(text)) label = 'Acero inoxidable con baño dorado';
+    else label = 'Acero inoxidable';
+  }
+  // Piezas doradas cargadas como 316L plateado: se describen como acero dorado, sin prometer agua.
+  const dorada = /dorad|\boro\b|gold/i.test(text);
+  if (!contradice && dorada && product.material === 'acero_quirurgico_316l') label = 'Acero inoxidable dorado';
+  const fiable = !contradice && ['acero_quirurgico_316l', 'acero_dorado_pvd'].includes(product.material);
+  return {
+    label,
+    hipoalergenico: fiable && product.hypoallergenic === true,
+    resistenteAgua: fiable && !dorada && product.material === 'acero_quirurgico_316l' && product.waterproof === true
+  };
+}
+
+// "18K" solo, sin "baño"/"chapado", se lee como oro macizo: se aclara que es baño.
+function title(name) {
+  const text = cleanText(name, 150);
+  if (/\b18 ?k\b/i.test(text) && !/ba[ñn]o|chapad|enchapad/i.test(text)) {
+    return cleanText(text.replace(/\b18 ?k\b/i, 'baño 18K'), 150);
+  }
+  return text;
+}
+
 function description(product) {
   const own = cleanText(product.description, 4000);
   if (own) return own;
+  const info = materialInfo(product);
   const parts = [
-    `${cleanText(product.name, 150)}.`,
-    `${MATERIAL_LABELS[product.material] || 'Acero quirúrgico 316L'}.`,
-    product.hypoallergenic !== false ? 'Hipoalergénico.' : '',
-    product.waterproof ? 'Resistente al agua.' : '',
+    `${title(product.name)}.`,
+    info.label ? `${info.label}.` : '',
+    info.hipoalergenico ? 'Hipoalergénico.' : '',
+    info.resistenteAgua ? 'Resistente al agua.' : '',
     'Envíos a todo Paraguay. Pedidos por WhatsApp.'
   ];
   return parts.filter(Boolean).join(' ');
@@ -106,13 +140,13 @@ function buildRows(products) {
     const baseImages = productImages(product);
     const variants = Array.isArray(product.colorVariants) ? product.colorVariants.filter(v => v && v.id) : [];
     const common = {
-      title: cleanText(product.name, 150),
+      title: title(product.name),
       description: description(product),
       condition: 'new',
       brand: BRAND,
       google_product_category: GOOGLE_CATEGORY[product.category] || '188',
       product_type: CATEGORY_LABELS[product.category] || 'Joyas',
-      material: MATERIAL_LABELS[product.material] || ''
+      material: materialInfo(product).label
     };
     if (!common.title) continue;
 
@@ -125,7 +159,7 @@ function buildRows(products) {
           ...common,
           id: `${baseId}-${variant.id}`.slice(0, 100),
           item_group_id: baseId.slice(0, 100),
-          title: cleanText(`${product.name} - ${variant.color || ''}`, 150),
+          title: title(`${product.name} - ${variant.color || ''}`),
           color: cleanText(variant.color, 100),
           availability: Number(variant.stock) > 0 ? 'in stock' : 'out of stock',
           quantity: Math.max(0, Number(variant.stock) || 0),
