@@ -26,8 +26,8 @@ const GOOGLE_CATEGORY = {
 };
 
 const MATERIAL_LABELS = {
-  acero_quirurgico_316l: 'Acero quirúrgico 316L', acero_dorado_pvd: 'Acero dorado PVD',
-  acero_rose_gold: 'Acero rose gold', bijouterie_fina: 'Bijouterie fina',
+  acero_quirurgico_316l: 'Acero', acero_dorado_pvd: 'Acero',
+  acero_rose_gold: 'Acero', bijouterie_fina: 'Bijouterie fina',
   cristal_strass: 'Cristal strass', perlas_fantasia: 'Perlas fantasía'
 };
 
@@ -82,28 +82,12 @@ function productImages(product) {
   return [...new Set([...validImages(product.imageUrls), ...validImages([product.imageUrl])])];
 }
 
-// Si el nombre o la descripción contradicen el material cargado (acero 304, chapado,
-// aleación…), el catálogo no afirma 316L ni promete "hipoalergénico" o "resistente al agua".
-const CONTRADICE_MATERIAL = /\b304\b|\b18 ?k\b|chapad|enchapad|ba[ñn]o|recubrimiento|aleaci|titanio|lat[oó]n|bronce|zamak|cobre/i;
-
+// El material se presenta solo como "Acero", sin 316L ni promesas de hipoalergénico o
+// resistencia al agua. Si el nombre dice "aleación", no se presenta como acero.
 function materialInfo(product) {
   const text = `${product.name || ''} ${product.description || ''}`;
-  const contradice = CONTRADICE_MATERIAL.test(text);
-  let label = MATERIAL_LABELS[product.material] || '';
-  if (/aleaci/i.test(text)) label = 'Aleación metálica';
-  else if (contradice && product.material === 'acero_quirurgico_316l') {
-    if (/chapad|enchapad|ba[ñn]o|recubrimiento|\b18 ?k\b/i.test(text)) label = 'Acero inoxidable con baño dorado';
-    else label = 'Acero inoxidable';
-  }
-  // Piezas doradas cargadas como 316L plateado: se describen como acero dorado, sin prometer agua.
-  const dorada = /dorad|\boro\b|gold/i.test(text);
-  if (!contradice && dorada && product.material === 'acero_quirurgico_316l') label = 'Acero inoxidable dorado';
-  const fiable = !contradice && ['acero_quirurgico_316l', 'acero_dorado_pvd'].includes(product.material);
-  return {
-    label,
-    hipoalergenico: fiable && product.hypoallergenic === true,
-    resistenteAgua: fiable && !dorada && product.material === 'acero_quirurgico_316l' && product.waterproof === true
-  };
+  const label = /aleaci/i.test(text) ? 'Aleación' : (MATERIAL_LABELS[product.material] || '');
+  return { label };
 }
 
 // "18K" solo, sin "baño"/"chapado", se lee como oro macizo: se aclara que es baño.
@@ -122,8 +106,6 @@ function description(product) {
   const parts = [
     `${title(product.name)}.`,
     info.label ? `${info.label}.` : '',
-    info.hipoalergenico ? 'Hipoalergénico.' : '',
-    info.resistenteAgua ? 'Resistente al agua.' : '',
     'Envíos a todo Paraguay. Pedidos por WhatsApp.'
   ];
   return parts.filter(Boolean).join(' ');
