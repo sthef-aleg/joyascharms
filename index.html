@@ -122,53 +122,81 @@
       from { transform: translateX(0); }
       to { transform: translateX(-50%); }
     }
-    #charms-bracelet-track {
-      position: relative;
-      min-height: 12rem;
-      flex-wrap: nowrap;
-      align-items: flex-start;
-      justify-content: flex-start;
+    #charms-bracelet-scroll {
       overflow-x: auto;
       overscroll-behavior-x: contain;
-      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(247,245,240,.85));
+      scrollbar-width: thin;
+      padding: 1rem .25rem 1.6rem;
     }
-    .bracelet-preview-chain {
-      position: absolute;
-      top: 4.05rem;
-      left: 1.5rem;
-      right: 1.5rem;
-      height: 1rem;
-      border: 1px solid #45583b;
-      border-radius: 9999px;
+    #charms-bracelet-track {
+      --link-light: #f4f5f3;
+      --link-mid: #b9bdb8;
+      --link-dark: #7d827c;
+      display: flex;
+      align-items: center;
+      width: max-content;
+      min-width: 100%;
+      justify-content: center;
+    }
+    #charms-bracelet-track[data-metal="dorado"] { --link-light: #fbefc4; --link-mid: #d4af37; --link-dark: #9a7a1c; }
+    #charms-bracelet-track[data-metal="rose"] { --link-light: #f8dcd3; --link-mid: #d39a88; --link-dark: #9c6556; }
+    #charms-bracelet-track[data-metal="negro"] { --link-light: #8a8a8a; --link-mid: #3f3f3f; --link-dark: #1c1c1c; }
+    .bracelet-metal-option { color: #57534e; }
+    .bracelet-metal-option[aria-pressed="true"] { background: #2d3d27; color: #fef3c7; }
+    .bracelet-metal-swatch {
+      width: .85rem; height: .85rem; border-radius: 9999px;
+      background: linear-gradient(135deg, var(--swatch-light), var(--swatch-dark));
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.2);
+    }
+    .bracelet-clasp {
+      flex: 0 0 .9rem;
+      height: 1.6rem;
+      border-radius: .45rem;
+      background: linear-gradient(180deg, var(--link-light), var(--link-mid) 55%, var(--link-dark));
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 1px 2px rgba(0,0,0,.2);
+    }
+    .bracelet-link {
+      position: relative;
+      flex: 0 0 2.5rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      margin-left: 2px;
+      border-radius: .3rem;
       background:
-        repeating-linear-gradient(90deg, transparent 0 13px, rgba(45,61,39,.78) 13px 15px, transparent 15px 20px),
-        linear-gradient(180deg, #e8eedf, #6f805e 48%, #edf1e8);
-      box-shadow: 0 2px 4px rgba(45,61,39,.18), inset 0 1px 2px rgba(255,255,255,.8);
+        linear-gradient(135deg, rgba(255,255,255,.65), rgba(255,255,255,0) 45%),
+        linear-gradient(180deg, var(--link-light), var(--link-mid) 55%, var(--link-dark));
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 2px 2px rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+    .bracelet-link-photo {
+      position: absolute;
+      inset: 3px;
+      border-radius: .2rem;
+      background-size: 700%;
+      background-position: center;
+      opacity: .55;
+      mix-blend-mode: multiply;
       pointer-events: none;
     }
-    .bracelet-preview-charm {
-      z-index: 1;
-      width: 4.5rem;
-      flex: 0 0 4.5rem;
-      border: 0;
-      background: transparent;
-      padding: .25rem;
-      box-shadow: none;
+    .bracelet-link-number {
+      position: absolute;
+      left: 0; right: 0; bottom: -1.05rem;
+      font-size: 9px;
+      color: #78716c;
+      text-align: center;
     }
-    .bracelet-preview-charm-image {
-      width: 3.5rem;
-      height: 3.5rem;
-      border: 2px solid #45583b;
-      border-radius: 9999px;
-      background: white;
+    .bracelet-link { overflow: visible; }
+    .bracelet-link[data-bracelet-charm] { cursor: pointer; }
+    .bracelet-link[data-bracelet-charm][aria-current="true"] { outline: 3px solid #d4af37; outline-offset: 2px; }
+    .bracelet-link-charm {
+      position: absolute;
+      inset: 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      border-radius: .2rem;
       object-fit: cover;
-      box-shadow: 0 2px 6px rgba(45,61,39,.18);
-    }
-    .bracelet-preview-connector {
-      width: 2px;
-      height: .75rem;
-      margin: 0 auto;
-      background: linear-gradient(90deg, #d4af37, #edf1e8, #d4af37);
+      background: white;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);
     }
     @media (max-width: 480px) {
       #product-modal { padding: .5rem; }
@@ -202,17 +230,17 @@
       }
       .store-header .max-w-7xl > div > a:first-child > div { min-width: 0; }
       .store-header .max-w-7xl > div > a:first-child > div > div { flex-wrap: nowrap; gap: 4px; }
-      .store-header .max-w-7xl > div > a:first-child span { white-space: nowrap; }
+      .store-header .max-w-7xl > div > a:first-child span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 18px; }
       .store-header .brand-logo { width: 36px; height: 36px; }
+      .store-header #open-cart-button > span:not(#cart-count) { display: none; }
+      .store-header #open-cart-button .cart-icon { display: block; }
       .store-header .max-w-7xl > div > div:last-child { flex: 0 0 auto; justify-content: flex-end; gap: 4px; }
       .store-header #open-cart-button,
       .store-header #customer-account-button,
       .store-header #btn-whatsapp-header { padding: 6px 8px; }
       .store-header #btn-whatsapp-header span { display: none; }
     }
-    @media (max-width: 360px) {
-      .store-header #open-cart-button > span:first-child { display: none; }
-    }
+    .cart-icon { display: none; }
     .brand-logo {
       width: 44px;
       height: 44px;
@@ -225,7 +253,7 @@
   </style>
   <script src="pixels.js"></script>
   <script src="firebase-config.js"></script>
-<script src="/_aistudio-iframe.js?v=1f94f900"></script></head>
+</head>
 <body class="bg-[#f5f7f1] text-stone-800 font-sans min-h-screen flex flex-col">
 
   <div class="store-announcement border-b border-brand-olive bg-brand-oliveDark px-4 py-2 text-xs text-stone-200" aria-label="Novedades de Sthefy Joyas">
@@ -273,12 +301,13 @@
 
         <div class="flex items-center gap-3">
           <button id="open-cart-button" type="button" aria-label="Abrir carrito, 0 artículos" class="store-focus relative px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm flex items-center gap-2">
+            <svg class="cart-icon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
             <span>Mi selección</span>
             <span id="cart-count" aria-live="polite" class="min-w-5 h-5 px-1 rounded-full bg-amber-300 text-stone-900 text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
           <button id="customer-account-button" type="button" aria-label="Ingresar a mi cuenta" class="store-focus rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 sm:text-sm">
             <svg class="h-4 w-4 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 21a7 7 0 0 1 14 0"/></svg>
-            <span class="hidden sm:inline">Ingresar</span>
+            <span id="customer-account-label" class="hidden sm:inline">Ingresar</span>
           </button>
           <a id="btn-whatsapp-header" href="https://wa.me/595973779707" target="_blank" rel="noopener noreferrer" aria-label="Atención por WhatsApp"
              class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center gap-2">
@@ -307,7 +336,7 @@
           Explorar colección <span class="ml-2" aria-hidden="true">↓</span>
         </a>
         <button id="toggle-charms-builder" type="button" aria-expanded="false" aria-controls="italian-charms-builder" class="store-focus inline-flex items-center justify-center px-5 py-3 rounded-full border border-amber-200/50 bg-white/10 hover:bg-white/20 text-amber-100 font-semibold text-sm transition-colors">
-          Crea tu pulsera Italian Charms
+          Creá tu pulsera Italian Charms
         </button>
       </div>
 
@@ -323,22 +352,22 @@
       <div class="relative max-w-3xl mx-auto text-center mb-8">
         <button id="close-charms-builder" type="button" aria-label="Cerrar creador de pulsera" class="store-focus absolute right-0 top-0 rounded-full bg-white px-3 py-1.5 text-xl leading-none text-stone-600 shadow-sm hover:bg-stone-100">×</button>
         <p class="text-[11px] uppercase tracking-[.2em] text-[#45583b] font-semibold">Diseña algo único</p>
-        <h2 id="charms-builder-title" tabindex="-1" class="font-serif text-3xl sm:text-4xl text-[#2d3d27] mt-2">Crea tu pulsera Italian Charms</h2>
-        <p class="text-sm sm:text-base text-stone-600 mt-3">Elige una pulsera italiana o dinos que ya tienes una. Arrastra tus charms a la pulsera y acomódalos a tu gusto.</p>
+        <h2 id="charms-builder-title" tabindex="-1" class="font-serif text-3xl sm:text-4xl text-[#2d3d27] mt-2">Creá tu pulsera Italian Charms</h2>
+        <p class="text-sm sm:text-base text-stone-600 mt-3">Elegí una pulsera italiana o contanos que ya tenés una. Sumá tus charms (hasta 18) y acomodalos a tu gusto.</p>
       </div>
 
       <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
-        <div class="space-y-6">
+        <div class="min-w-0 space-y-6">
           <section class="bg-white rounded-2xl border border-[#e1e8dd] p-4 sm:p-5 shadow-sm" aria-labelledby="charms-base-title">
             <div class="flex items-start gap-3 mb-4">
               <span class="w-8 h-8 shrink-0 rounded-full bg-[#2d3d27] text-amber-100 font-bold text-sm flex items-center justify-center">1</span>
               <div>
                 <h3 id="charms-base-title" class="font-serif text-xl text-stone-900">Tu pulsera</h3>
-                <p class="text-xs text-stone-500 mt-1">Puedes elegir una pulsera Italian Charms disponible o usar la que ya tienes.</p>
+                <p class="text-xs text-stone-500 mt-1">Podés elegir una pulsera Italian Charms disponible o usar la que ya tenés.</p>
               </div>
             </div>
             <fieldset class="grid sm:grid-cols-2 gap-3">
-              <legend class="sr-only">Elige si necesitas una pulsera base</legend>
+              <legend class="sr-only">Elegí si necesitás una pulsera base</legend>
               <label class="flex items-start gap-3 rounded-xl border border-stone-200 p-3 cursor-pointer hover:border-amber-500 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
                 <input type="radio" name="charms-base-mode" value="own" checked class="mt-1 accent-[#d4af37]">
                 <span>
@@ -362,15 +391,15 @@
                 </select>
               </label>
               <div id="charms-base-variant-field" class="hidden text-xs font-semibold text-stone-700">
-                <span>Elige el color</span>
+                <span>Elegí el color</span>
                 <div id="charms-base-variant-options" role="group" aria-label="Colores disponibles de la pulsera" class="mt-1 grid grid-cols-2 gap-2"></div>
               </div>
-              <p id="charms-no-base-message" class="hidden sm:col-span-2 text-xs text-stone-500 bg-stone-50 rounded-lg p-3">No hay pulseras Italian Charms disponibles ahora. Puedes elegir “Ya tengo mi pulsera” y armar tu combinación de charms.</p>
+              <p id="charms-no-base-message" class="hidden sm:col-span-2 text-xs text-stone-500 bg-stone-50 rounded-lg p-3">No hay pulseras Italian Charms disponibles ahora. Podés elegir “Ya tengo mi pulsera” y armar tu combinación de charms.</p>
               <article id="charms-base-preview" class="hidden sm:col-span-2 overflow-hidden rounded-2xl border border-[#e1e8dd] bg-[#f5f7f1]">
                 <div class="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
                   <div class="flex min-h-48 items-center justify-center bg-white p-3 sm:min-h-64">
                     <img id="charms-base-preview-image" src="" alt="" class="hidden max-h-64 w-full rounded-xl object-contain">
-                    <p id="charms-base-preview-placeholder" class="px-4 text-center text-xs text-stone-500">Elige una pulsera para ver su foto.</p>
+                    <p id="charms-base-preview-placeholder" class="px-4 text-center text-xs text-stone-500">Elegí una pulsera para ver su foto.</p>
                   </div>
                   <div class="space-y-4 p-4 sm:p-5">
                     <div>
@@ -410,21 +439,33 @@
             <div class="flex items-start gap-3 mb-4">
               <span class="w-8 h-8 shrink-0 rounded-full bg-[#2d3d27] text-amber-100 font-bold text-sm flex items-center justify-center">2</span>
               <div>
-                <h3 id="charms-products-title" class="font-serif text-xl text-stone-900">Elige tus charms</h3>
-                <p class="text-xs text-stone-500 mt-1">Arrastra los charms a la pulsera para agregarlos y reordénalos como quieras.</p>
+                <h3 id="charms-products-title" class="font-serif text-xl text-stone-900">Elegí tus charms</h3>
+                <p class="text-xs text-stone-500 mt-1">Tocá “Agregar charm” para sumarlo a la pulsera. En computadora también podés arrastrarlo.</p>
               </div>
             </div>
             <div class="mb-4 rounded-2xl border border-[#e1e8dd] bg-gradient-to-r from-[#f5f7f1] to-[#edf1e8] p-4">
               <p class="mb-1 text-xs font-semibold text-stone-700">Así queda tu pulsera</p>
-              <p class="mb-3 text-[11px] text-stone-500">Los charms se colocan sobre la cadena en el orden que eliges. Arrástralos para reacomodarlos.</p>
-              <div id="charms-bracelet-track" role="list" aria-label="Vista previa de tu pulsera con los charms elegidos" class="flex min-h-24 flex-wrap items-center justify-center gap-2 rounded-xl border border-[#e1e8dd] bg-white/70 p-3">
-                <span class="bracelet-preview-chain" aria-hidden="true"></span>
-                <p id="charms-bracelet-empty" class="text-center text-xs text-stone-500">Arrastra un charm aquí o usa el botón “Agregar charm”.</p>
+              <p class="mb-3 text-[11px] text-stone-500">Cada charm reemplaza un eslabón de la pulsera (18 en total). Tocá un charm para moverlo o quitarlo; en computadora también podés arrastrarlo.</p>
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p id="charms-bracelet-base-label" class="text-[11px] font-semibold text-[#45583b]"></p>
+                <div role="group" aria-label="Color de la pulsera" class="flex gap-1 rounded-full bg-white p-1 shadow-sm">
+                  <button type="button" data-bracelet-metal="plateado" aria-pressed="true" class="bracelet-metal-option store-focus flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
+                    <span class="bracelet-metal-swatch" style="--swatch-light:#f4f5f3;--swatch-dark:#7d827c" aria-hidden="true"></span>Plateado
+                  </button>
+                  <button type="button" data-bracelet-metal="dorado" aria-pressed="false" class="bracelet-metal-option store-focus flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
+                    <span class="bracelet-metal-swatch" style="--swatch-light:#fbefc4;--swatch-dark:#9a7a1c" aria-hidden="true"></span>Dorado
+                  </button>
+                </div>
               </div>
+              <div id="charms-bracelet-scroll" class="rounded-xl border border-[#e1e8dd] bg-white/80">
+                <div id="charms-bracelet-track" role="list" aria-label="Vista previa de tu pulsera de 18 eslabones con los charms elegidos"></div>
+              </div>
+              <p id="charms-bracelet-empty" class="mt-2 text-center text-xs text-stone-500">Tocá “Agregar charm” en cualquier charm de abajo para empezar.</p>
+              <div id="charms-bracelet-controls" class="mt-2 hidden flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-2 text-xs"></div>
               <p id="charms-bracelet-status" aria-live="polite" class="sr-only"></p>
             </div>
             <div id="charms-empty-state" class="hidden rounded-xl border border-dashed border-stone-300 bg-stone-50 p-6 text-center">
-              <p class="font-semibold text-stone-700">Pronto encontrarás tus charms aquí</p>
+              <p class="font-semibold text-stone-700">Pronto vas a encontrar los charms acá</p>
               <p class="text-xs text-stone-500 mt-1">Agrega tus charms a la categoría “Charms Italianos” en el inventario para que aparezcan aquí.</p>
             </div>
             <div id="charms-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -436,7 +477,7 @@
           <h3 id="charms-summary-title" class="font-serif text-2xl text-[#2d3d27] mt-1">Tu pulsera</h3>
           <div id="charms-builder-base-summary" class="text-sm text-stone-600 mt-4">Ya tengo mi pulsera</div>
           <div id="charms-builder-selection" class="mt-3 space-y-2">
-            <p id="charms-builder-empty" class="text-xs text-stone-500 rounded-xl bg-stone-50 p-3">Agrega uno o más charms para comenzar.</p>
+            <p id="charms-builder-empty" class="text-xs text-stone-500 rounded-xl bg-stone-50 p-3">Agregá uno o más charms para comenzar.</p>
           </div>
           <div class="border-t border-stone-100 mt-4 pt-4 flex items-center justify-between">
             <span class="text-sm font-semibold text-stone-700">Total estimado</span>
@@ -516,7 +557,7 @@
 
     <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-stone-300">
       <div class="w-16 h-16 mx-auto mb-4 text-stone-400">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M"/></svg>
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
       </div>
       <h3 class="text-base font-semibold text-stone-800">No se encontraron joyas</h3>
       <p class="text-sm text-stone-500 mt-1">Prueba con otra palabra clave o selecciona otra categoría.</p>
@@ -769,6 +810,10 @@
     let selectedItalianCharmsBaseVariantId = '';
     const italianCharmSelection = new Map();
     const italianCharmOrder = [];
+    const MAX_BRACELET_CHARMS = 18;
+    let braceletDesigns = [];
+    let selectedBraceletCharmIndex = -1;
+    let braceletMetal = 'plateado';
     const whatsappPhone = '595973779707';
     const sharedPhotoParams = new URLSearchParams(window.location.search);
     const sharedPhotoProductId = sharedPhotoParams.get('foto') || '';
@@ -803,6 +848,15 @@
       bijouterie_fina: 'Bijouterie Fina',
       cristal_strass: 'Cristal & Strass',
       perlas_fantasia: 'Perlas'
+    };
+
+    const materialDescriptions = {
+      acero_quirurgico_316l: 'Pieza forjada en acero quirúrgico 316L hipoalergénico. Resiste el agua dulce, salada, perfumes y cremas sin oxidarse ni perder brillo.',
+      acero_dorado_pvd: 'Pieza de acero con baño dorado PVD, hipoalergénica. El recubrimiento PVD mantiene el color por más tiempo que un baño tradicional.',
+      acero_rose_gold: 'Pieza de acero con terminación rose gold, hipoalergénica y pensada para usar todos los días.',
+      bijouterie_fina: 'Bijouterie fina con terminación brillante. Para que dure más, evitá el contacto con agua, perfumes y cremas.',
+      cristal_strass: 'Pieza con cristales y strass que dan brillo a cualquier look. Guardala por separado para cuidar las piedras.',
+      perlas_fantasia: 'Pieza con perlas de fantasía. Para cuidarla, evitá el contacto con agua, perfumes y cremas.'
     };
 
     function formatMoney(amount) {
@@ -895,8 +949,8 @@
 
     onAuthStateChanged(auth, user => {
       customerUser = user;
-      const accountButton = document.getElementById('customer-account-button');
-      accountButton.textContent = user
+      const accountLabel = document.getElementById('customer-account-label');
+      accountLabel.textContent = user
         ? (user.displayName?.trim().split(/\s+/)[0] || 'Mi cuenta')
         : 'Ingresar';
       const accountModal = document.getElementById('customer-account-modal');
@@ -1021,7 +1075,7 @@
           console.error('Could not update customer display name:', profileError);
           displayNameUpdated = false;
         }
-        document.getElementById('customer-account-button').textContent = firstName || 'Mi cuenta';
+        document.getElementById('customer-account-label').textContent = firstName || 'Mi cuenta';
         setCustomerAccountStatus(
           displayNameUpdated
             ? 'Tus datos se guardaron correctamente.'
@@ -1206,6 +1260,49 @@
       return true;
     }
 
+    function braceletPieceLabel(productId, colorVariantId) {
+      const product = allProducts.find(item => item.id === productId);
+      if (!product) return 'Pieza no disponible';
+      const variant = productColorVariant(product, colorVariantId);
+      const hasPhoto = productPhotos(product, colorVariantId).some(photo => photo.startsWith('https://'));
+      const photo = hasPhoto ? ` — foto: ${productPhotoLink(product, colorVariantId)}` : '';
+      return `${product.name}${variant ? ` (${variant.color})` : ''}${photo}`;
+    }
+
+    function braceletDesignMessageLines() {
+      // Solo se describen los diseños cuyas piezas siguen completas en el carrito.
+      const remaining = new Map();
+      cart.forEach(item => {
+        const key = `${item.productId}|${item.colorVariantId || ''}`;
+        remaining.set(key, (remaining.get(key) || 0) + item.quantity);
+      });
+      const take = (productId, colorVariantId) => {
+        const key = `${productId}|${colorVariantId || ''}`;
+        const available = remaining.get(key) || 0;
+        if (available < 1) return false;
+        remaining.set(key, available - 1);
+        return true;
+      };
+      braceletDesigns = braceletDesigns.filter(design => {
+        const snapshot = new Map(remaining);
+        const pieces = design.base ? [design.base, ...design.charms] : design.charms;
+        const complete = pieces.every(piece => take(piece.productId, piece.colorVariantId));
+        if (!complete) {
+          remaining.clear();
+          snapshot.forEach((value, key) => remaining.set(key, value));
+        }
+        return complete;
+      });
+      return braceletDesigns.flatMap((design, designIndex) => [
+        '',
+        `Pulsera armada ${braceletDesigns.length > 1 ? designIndex + 1 : ''}`.trim() + ':',
+        `  Base: ${design.base ? braceletPieceLabel(design.base.productId, design.base.colorVariantId) : 'ya tengo mi pulsera'}`,
+        `  Color de la pulsera: ${design.metal === 'dorado' ? 'Dorado' : 'Plateado'}`,
+        '  Charms en este orden (de izquierda a derecha):',
+        ...design.charms.map((charm, index) => `  ${index + 1}. ${braceletPieceLabel(charm.productId, charm.colorVariantId)}`)
+      ]);
+    }
+
     function renderCart() {
       const container = document.getElementById('cart-items');
       const warning = document.getElementById('cart-stock-warning');
@@ -1315,9 +1412,12 @@
         const photoLink = hasPhoto ? productPhotoLink(product, item.colorVariantId) : '';
         return photoLink ? `${itemLine}\n  Foto del producto (abrir): ${photoLink}` : itemLine;
       });
+      const designLines = braceletDesignMessageLines();
       const message = [
         'Hola Sthefy Joyas, quisiera solicitar este pedido:',
         ...messageItems,
+        ...designLines,
+        ...(designLines.length ? [''] : []),
         `Total estimado: ${formatMoney(total)}`,
         'Entiendo que el stock no se reserva y que la disponibilidad se confirma por este medio.'
       ].join('\n');
@@ -1345,6 +1445,11 @@
       const existing = italianCharmSelection.get(key);
       const quantity = existing?.quantity || 0;
       const availableStock = productSizeStock(product, '', colorVariantId);
+      if (italianCharmOrder.length >= MAX_BRACELET_CHARMS) {
+        document.getElementById('charms-builder-status').textContent =
+          `Tu pulsera ya tiene ${MAX_BRACELET_CHARMS} charms, el máximo por pulsera.`;
+        return false;
+      }
       if (quantity + cartQuantityFor(product.id, colorVariantId) >= availableStock) {
         const color = productColorVariant(product, colorVariantId)?.color;
         document.getElementById('charms-builder-status').textContent =
@@ -1399,7 +1504,7 @@
 
       const emptyBaseOption = document.createElement('option');
       emptyBaseOption.value = '';
-      emptyBaseOption.textContent = baseProducts.length ? 'Selecciona una pulsera' : 'No hay bases disponibles';
+      emptyBaseOption.textContent = baseProducts.length ? 'Elegí una pulsera' : 'No hay bases disponibles';
       baseSelect.appendChild(emptyBaseOption);
       baseProducts.forEach(product => {
         const option = document.createElement('option');
@@ -1507,10 +1612,10 @@
         card.className = 'charm-product-card overflow-hidden rounded-xl border border-stone-200 bg-white';
         card.dataset.charmProduct = product.id;
         card.innerHTML = `
-          <div data-charm-drag-source="${escapeHtml(product.id)}" draggable="true" class="aspect-square cursor-grab bg-[#edf1e8] active:cursor-grabbing" aria-label="Arrastra ${escapeHtml(product.name)} a tu pulsera">
+          <div data-charm-drag-source="${escapeHtml(product.id)}" draggable="true" class="aspect-square cursor-grab bg-[#edf1e8] active:cursor-grabbing" aria-label="Foto de ${escapeHtml(product.name)}">
             ${imageUrl
               ? `<img src="${escapeHtml(imageUrl)}" alt="" draggable="false" class="h-full w-full object-cover" loading="lazy">`
-              : `<div class="flex h-full items-center justify-center text-xs text-stone-400">Arrastra este charm</div>`}
+              : `<div class="flex h-full items-center justify-center text-xs text-stone-400">Charm</div>`}
           </div>
           <div class="space-y-2 p-3">
             <p class="line-clamp-2 min-h-9 text-xs font-semibold text-stone-800">${escapeHtml(product.name)}</p>
@@ -1551,34 +1656,84 @@
       availableOrderCounts.forEach((quantity, key) => {
         for (let index = 0; index < quantity; index += 1) italianCharmOrder.push(key);
       });
-      braceletTrack.querySelectorAll('[data-bracelet-charm]').forEach(charm => charm.remove());
-      braceletEmpty.classList.toggle('hidden', italianCharmOrder.length > 0);
-      italianCharmOrder.forEach((key, index) => {
-        const item = italianCharmSelection.get(key);
-        const product = item && allProducts.find(current => current.id === item.productId);
-        if (!item || !product) return;
-        const variant = productColorVariant(product, item.colorVariantId);
-        const imageUrl = productPhotos(product, item.colorVariantId)[0] || product.imageUrl || '';
-        const charm = document.createElement('div');
-        charm.dataset.braceletCharm = '';
-        charm.dataset.braceletIndex = String(index);
-        charm.draggable = true;
-        charm.setAttribute('role', 'listitem');
-        charm.setAttribute('aria-label', `${product.name}${variant ? `, ${variant.color}` : ''}, posición ${index + 1}. Arrastra para reordenar.`);
-        charm.className = 'bracelet-preview-charm group relative cursor-grab text-center active:cursor-grabbing';
-        charm.innerHTML = `
-          ${imageUrl
-            ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(product.name)}" draggable="false" class="bracelet-preview-charm-image mx-auto">`
-            : `<span class="bracelet-preview-charm-image mx-auto flex items-center justify-center text-[9px] text-stone-500">Charm</span>`}
-          <span class="bracelet-preview-connector" aria-hidden="true"></span>
-          <span class="block truncate text-[9px] font-medium text-stone-700">${escapeHtml(variant?.color || product.name)}</span>
-          <span class="mt-1 flex justify-center gap-1 rounded-full bg-white/90">
-            <button type="button" data-move-charm="previous" data-charm-index="${index}" aria-label="Mover ${escapeHtml(product.name)} a la izquierda" ${index === 0 ? 'disabled' : ''} class="store-focus rounded px-1 text-[10px] text-stone-600 disabled:opacity-30">←</button>
-            <button type="button" data-move-charm="next" data-charm-index="${index}" aria-label="Mover ${escapeHtml(product.name)} a la derecha" ${index === italianCharmOrder.length - 1 ? 'disabled' : ''} class="store-focus rounded px-1 text-[10px] text-stone-600 disabled:opacity-30">→</button>
-            <button type="button" data-remove-bracelet-charm="${index}" aria-label="Quitar ${escapeHtml(product.name)} de la pulsera" class="store-focus rounded px-1 text-[10px] font-bold text-rose-700">×</button>
-          </span>`;
-        braceletTrack.appendChild(charm);
+      braceletTrack.dataset.metal = braceletMetal;
+      document.querySelectorAll('[data-bracelet-metal]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.braceletMetal === braceletMetal));
       });
+      const metalName = braceletMetal === 'dorado' ? 'Dorada' : 'Plateada';
+      const usingBasePhoto = italianCharmsBaseMode === 'buy' && baseProduct && basePreviewImageUrl;
+      document.getElementById('charms-bracelet-base-label').textContent = italianCharmsBaseMode === 'buy' && baseProduct
+        ? `Pulsera: ${baseProduct.name} · ${metalName}`
+        : `Pulsera: la que ya tenés · ${metalName}`;
+      braceletEmpty.classList.toggle('hidden', italianCharmOrder.length > 0);
+      if (selectedBraceletCharmIndex >= italianCharmOrder.length) selectedBraceletCharmIndex = -1;
+      const charmCount = italianCharmOrder.length;
+      const firstCharmSlot = Math.floor((MAX_BRACELET_CHARMS - charmCount) / 2);
+      const trackChildren = [];
+      const clasp = () => {
+        const end = document.createElement('span');
+        end.className = 'bracelet-clasp';
+        end.setAttribute('aria-hidden', 'true');
+        return end;
+      };
+      trackChildren.push(clasp());
+      for (let slot = 0; slot < MAX_BRACELET_CHARMS; slot += 1) {
+        const index = slot - firstCharmSlot;
+        const key = index >= 0 && index < charmCount ? italianCharmOrder[index] : null;
+        const item = key && italianCharmSelection.get(key);
+        const product = item && allProducts.find(current => current.id === item.productId);
+        const link = document.createElement('div');
+        link.className = 'bracelet-link';
+        link.innerHTML = `<span class="bracelet-link-number" aria-hidden="true">${slot + 1}</span>`;
+        if (product) {
+          const variant = productColorVariant(product, item.colorVariantId);
+          const imageUrl = productPhotos(product, item.colorVariantId)[0] || product.imageUrl || '';
+          link.dataset.braceletCharm = '';
+          link.dataset.braceletIndex = String(index);
+          link.draggable = true;
+          link.tabIndex = 0;
+          link.setAttribute('role', 'listitem');
+          link.setAttribute('aria-current', String(index === selectedBraceletCharmIndex));
+          link.setAttribute('aria-label', `Eslabón ${slot + 1}: ${product.name}${variant ? `, ${variant.color}` : ''}. Tocá para moverlo o quitarlo.`);
+          link.insertAdjacentHTML('beforeend', imageUrl
+            ? `<img src="${escapeHtml(imageUrl)}" alt="" draggable="false" class="bracelet-link-charm">`
+            : `<span class="bracelet-link-charm flex items-center justify-center text-[8px] text-stone-500">Charm</span>`);
+        } else {
+          link.dataset.braceletSlot = String(index < 0 ? 0 : charmCount);
+          link.setAttribute('role', 'listitem');
+          link.setAttribute('aria-label', `Eslabón ${slot + 1} de la pulsera`);
+          if (usingBasePhoto) {
+            const photo = document.createElement('span');
+            photo.className = 'bracelet-link-photo';
+            photo.style.backgroundImage = `url("${basePreviewImageUrl.replace(/"/g, '%22')}")`;
+            link.appendChild(photo);
+          }
+        }
+        trackChildren.push(link);
+      }
+      trackChildren.push(clasp());
+      braceletTrack.replaceChildren(...trackChildren);
+      const braceletScroll = document.getElementById('charms-bracelet-scroll');
+      braceletScroll.scrollLeft = (braceletScroll.scrollWidth - braceletScroll.clientWidth) / 2;
+
+      const controls = document.getElementById('charms-bracelet-controls');
+      const selectedKey = italianCharmOrder[selectedBraceletCharmIndex];
+      const selectedItem = selectedKey && italianCharmSelection.get(selectedKey);
+      const selectedProduct = selectedItem && allProducts.find(current => current.id === selectedItem.productId);
+      controls.classList.toggle('hidden', !selectedProduct);
+      controls.classList.toggle('flex', Boolean(selectedProduct));
+      if (selectedProduct) {
+        const i = selectedBraceletCharmIndex;
+        controls.innerHTML = `
+          <span class="min-w-0 truncate font-semibold text-stone-700">Eslabón ${firstCharmSlot + i + 1}: ${escapeHtml(selectedProduct.name)}</span>
+          <span class="flex shrink-0 gap-1">
+            <button type="button" data-move-charm="previous" data-charm-index="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover a la izquierda" class="store-focus rounded-lg bg-stone-100 px-3 py-2 font-bold text-stone-700 disabled:opacity-30">←</button>
+            <button type="button" data-move-charm="next" data-charm-index="${i}" ${i === charmCount - 1 ? 'disabled' : ''} aria-label="Mover a la derecha" class="store-focus rounded-lg bg-stone-100 px-3 py-2 font-bold text-stone-700 disabled:opacity-30">→</button>
+            <button type="button" data-remove-bracelet-charm="${i}" class="store-focus rounded-lg bg-rose-50 px-3 py-2 font-semibold text-rose-700">Quitar</button>
+          </span>`;
+      } else {
+        controls.replaceChildren();
+      }
 
       const selection = document.getElementById('charms-builder-selection');
       const emptySelection = document.getElementById('charms-builder-empty');
@@ -1598,14 +1753,14 @@
           const baseCartQuantity = cartQuantityFor(baseProduct.id, selectedItalianCharmsBaseVariantId);
           const basePrice = productPrice(baseProduct, selectedItalianCharmsBaseVariantId);
           baseAvailable = baseStock > baseCartQuantity;
-          baseSummary.textContent = `Base: ${baseProduct.name}${baseVariant ? ` · ${displayColorName(baseVariant.color)}` : ''} · ${formatMoney(basePrice)}`;
+          baseSummary.textContent = `Base: ${baseProduct.name}${baseVariant ? ` · ${displayColorName(baseVariant.color)}` : ''} · ${braceletMetal === 'dorado' ? 'Dorada' : 'Plateada'} · ${formatMoney(basePrice)}`;
           total += basePrice;
         } else {
           baseAvailable = false;
-          baseSummary.textContent = baseProducts.length ? 'Selecciona una pulsera base' : 'No hay pulseras base disponibles';
+          baseSummary.textContent = baseProducts.length ? 'Elegí una pulsera base' : 'No hay pulseras base disponibles';
         }
       } else {
-        baseSummary.textContent = 'Ya tengo mi pulsera';
+        baseSummary.textContent = `Ya tengo mi pulsera · ${braceletMetal === 'dorado' ? 'Dorada' : 'Plateada'}`;
       }
 
       italianCharmSelection.forEach((item, key) => {
@@ -1632,7 +1787,7 @@
         total += unitPrice * item.quantity;
         if (item.quantity + cartQuantityFor(product.id, item.colorVariantId) > availableStock) {
           baseAvailable = false;
-          status.textContent = 'La disponibilidad de un charm cambió. Ajusta la combinación antes de continuar.';
+          status.textContent = 'La disponibilidad de un charm cambió. Ajustá la combinación antes de continuar.';
         }
       });
 
@@ -1812,12 +1967,12 @@
                 <button type="button" data-open-product="${escapeHtml(product.id)}" class="store-card-name store-focus block text-left font-semibold text-xs sm:text-sm text-stone-900 line-clamp-2 mt-0.5 leading-snug transition-colors">${escapeHtml(product.name)}</button>
                 ${colorChoices}
               </div>
-              <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+              <div class="pt-2 border-t border-stone-100 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span class="text-[10px] text-stone-400 block uppercase">Precio</span>
-                  <span class="font-bold text-sm sm:text-base text-stone-900 font-serif">${priceFormatted}</span>
+                  <span class="font-bold text-sm sm:text-base text-stone-900 font-serif whitespace-nowrap">${priceFormatted}</span>
                 </div>
-                <button type="button" data-add-to-cart="${escapeHtml(product.id)}" ${!inStock ? 'disabled' : ''} aria-label="${inStock ? `Agregar ${escapeHtml(product.name)} a mi selección` : `${escapeHtml(product.name)}, agotado`}" title="Agregar a mi selección" class="store-add-button store-focus px-3 py-2 rounded-xl disabled:bg-stone-300 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
+                <button type="button" data-add-to-cart="${escapeHtml(product.id)}" ${!inStock ? 'disabled' : ''} aria-label="${inStock ? `Agregar ${escapeHtml(product.name)} a mi selección` : `${escapeHtml(product.name)}, agotado`}" title="Agregar a mi selección" class="store-add-button store-focus px-3 py-2 rounded-xl disabled:bg-stone-300 text-white text-xs font-semibold flex items-center justify-center whitespace-nowrap gap-1.5 transition-colors shadow-xs">
                   <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.486 2.246 2.247 3.487 5.233 3.487 8.414 0 6.556-5.335 11.892-11.891 11.892h-.004c-1.99 0-3.942-.522-5.65-1.516L.057 24zm6.558-4.016c1.7.9 3.02 1.021 3.17 1.033.407.016.884-.187 1.325-.513.771-.571 1.343-1.343 1.499-1.56.36-.5.592-1.053.267-1.616-.325-.563-1.468-2.062-2.024-2.746-.56-.682-.91-.655-1.513-.149-.602.506-2.519 2.353-2.991 2.806-.473.451-.96.455-1.553.162-.594-.293-2.568-1.032-4.893-3.281-1.807-1.613-2.754-3.43-3.08-4.006-.326-.576-.061-1.258.474-1.625l.406-.309c.292-.223.667-.592.95-.9.308-.321.137-.774.175-1.014.038-.24.179-.84.39-1.158.17-.255.376-.251.54-.255.11-.003.247-.015.375-.015.133 0 .373-.021.561.261.357.535.826 1.637.899 1.759.074.122.163.335.072.612-.092.277-.306.564-.519.839-.213.275-.354.552-.171.771.183.219.905 1.56 1.754 2.37.97.917 1.827 1.13 2.055 1.256.18.101.337.153.449.247.291.246.204.847.1 1.186-.104.34-.421.826-.777 1.169-.357.345-.788.767-1.142 1.029-.589.443-.712.61-.473 1.107.16.318.767 1.182 1.66 1.822z"/></svg>
                   <span>${inStock ? (cartQuantity > 0 ? `✓ Agregar otra (${cartQuantity})` : variants.length ? 'Elegir color' : product.hasSizes ? 'Elegir talle' : '＋ Agregar') : 'Agotado'}</span>
                 </button>
@@ -1939,7 +2094,7 @@
       document.getElementById('modal-name').textContent = p.name;
       document.getElementById('modal-category-badge').textContent = categoryLabels[p.category] || p.category;
       document.getElementById('modal-material').textContent = materialLabels[p.material] || 'Acero Quirúrgico 316L';
-      document.getElementById('modal-description').textContent = p.description || 'Pieza forjada en acero quirúrgico 316L hipoalergénico. Resiste el agua dulce, salada, perfumes y cremas sin oxidarse ni perder brillo.';
+      document.getElementById('modal-description').textContent = p.description || materialDescriptions[p.material] || 'Pieza seleccionada por Sthefy Joyas. Consultanos por WhatsApp sus materiales y cuidados.';
       activeModalProductId = p.id;
       activeModalColorVariantId = p.colorVariants?.find(variant => String(variant.id) === String(colorVariantId))?.id
         || p.colorVariants?.find(variant => Number(variant.stock) > 0)?.id
@@ -2274,7 +2429,7 @@
       } else {
         const placeholder = document.createElement('div');
         placeholder.className = 'flex h-full items-center justify-center text-xs text-stone-400';
-        placeholder.textContent = 'Arrastra este charm';
+        placeholder.textContent = 'Charm';
         imageContainer.replaceChildren(placeholder);
       }
     });
@@ -2321,23 +2476,49 @@
           document.getElementById('charms-builder-status').textContent = 'No hay más unidades disponibles de este charm.';
           return;
         }
+        if (italianCharmOrder.length >= MAX_BRACELET_CHARMS) {
+          document.getElementById('charms-builder-status').textContent = `Tu pulsera ya tiene ${MAX_BRACELET_CHARMS} charms, el máximo por pulsera.`;
+          return;
+        }
         italianCharmSelection.set(key, { ...item, quantity: item.quantity + 1 });
         italianCharmOrder.push(key);
       }
       renderItalianCharmsBuilder();
     });
-    document.getElementById('charms-bracelet-track').addEventListener('click', event => {
+    document.querySelectorAll('[data-bracelet-metal]').forEach(button => {
+      button.addEventListener('click', () => {
+        braceletMetal = button.dataset.braceletMetal;
+        renderItalianCharmsBuilder();
+      });
+    });
+    function handleBraceletCharmSelect(event) {
+      const link = event.target.closest('[data-bracelet-charm]');
+      if (!link) return;
+      const index = Number(link.dataset.braceletIndex);
+      selectedBraceletCharmIndex = selectedBraceletCharmIndex === index ? -1 : index;
+      renderItalianCharmsBuilder();
+    }
+    document.getElementById('charms-bracelet-track').addEventListener('click', handleBraceletCharmSelect);
+    document.getElementById('charms-bracelet-track').addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleBraceletCharmSelect(event);
+      }
+    });
+    document.getElementById('charms-bracelet-controls').addEventListener('click', event => {
       const moveButton = event.target.closest('[data-move-charm]');
       const removeButton = event.target.closest('[data-remove-bracelet-charm]');
       if (moveButton) {
         const index = Number(moveButton.dataset.charmIndex);
         const targetIndex = moveButton.dataset.moveCharm === 'previous' ? index : index + 2;
         moveItalianCharmOrder(index, targetIndex);
+        selectedBraceletCharmIndex = moveButton.dataset.moveCharm === 'previous' ? index - 1 : index + 1;
         renderItalianCharmsBuilder();
       } else if (removeButton) {
         const index = Number(removeButton.dataset.removeBraceletCharm);
         const key = italianCharmOrder[index];
         removeItalianCharmUnit(key);
+        selectedBraceletCharmIndex = -1;
         renderItalianCharmsBuilder();
       }
     });
@@ -2355,7 +2536,10 @@
     braceletTrack.addEventListener('drop', event => {
       event.preventDefault();
       const target = event.target.closest('[data-bracelet-charm]');
-      let targetIndex = target ? Number(target.dataset.braceletIndex) : italianCharmOrder.length;
+      const emptySlot = event.target.closest('[data-bracelet-slot]');
+      let targetIndex = target ? Number(target.dataset.braceletIndex)
+        : emptySlot ? Number(emptySlot.dataset.braceletSlot)
+        : italianCharmOrder.length;
       if (target && event.clientX > target.getBoundingClientRect().left + target.getBoundingClientRect().width / 2) {
         targetIndex += 1;
       }
@@ -2380,7 +2564,7 @@
           document.getElementById('charms-bracelet-status').textContent = `${draggedProduct.name} agregado a la pulsera.`;
         }
       } catch {
-        document.getElementById('charms-builder-status').textContent = 'No se pudo agregar ese charm. Intenta de nuevo.';
+        document.getElementById('charms-builder-status').textContent = 'No se pudo agregar ese charm. Intentá de nuevo.';
       }
     });
     document.getElementById('charms-builder-add').addEventListener('click', () => {
@@ -2409,7 +2593,7 @@
         !product || quantity + cartQuantityFor(product.id, colorVariantId) > productSizeStock(product, '', colorVariantId)
       );
       if (unavailableLine) {
-        document.getElementById('charms-builder-status').textContent = 'La disponibilidad cambió. Ajusta tu combinación antes de agregarla.';
+        document.getElementById('charms-builder-status').textContent = 'La disponibilidad cambió. Ajustá tu combinación antes de agregarla.';
         renderItalianCharmsBuilder();
         return;
       }
@@ -2417,6 +2601,14 @@
       for (const { product, colorVariantId, quantity } of orderLines) {
         addProductToCart(product, '', colorVariantId, quantity, false);
       }
+      braceletDesigns.push({
+        metal: braceletMetal,
+        base: baseProduct ? { productId: baseProduct.id, colorVariantId: selectedItalianCharmsBaseVariantId } : null,
+        charms: italianCharmOrder
+          .map(key => italianCharmSelection.get(key))
+          .filter(Boolean)
+          .map(({ productId, colorVariantId }) => ({ productId, colorVariantId }))
+      });
       italianCharmSelection.clear();
       italianCharmOrder.length = 0;
       italianCharmsBaseMode = 'own';
