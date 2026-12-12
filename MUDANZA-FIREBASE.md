@@ -26,7 +26,7 @@ La web actual en Netlify sigue funcionando hasta el paso 7, cuando se cambia el 
 
    El catálogo va primero porque la web lo necesita. `functions:tienda` publica solo el catálogo y no toca las funciones del sistema (completeSale y las demás).
 
-3. **Probar.** Abrí `https://joyascharms.web.app` y `https://joyascharms.web.app/catalogo/meta.csv`. Si las joyas no cargan o el inicio de sesión falla ahí, es porque esa dirección de prueba no está autorizada en Firebase. En el dominio real va a funcionar. Para probarlo también acá, agregá `joyascharms.web.app` en Authentication > Configuración > Dominios autorizados.
+3. **Probar.** Abrí `https://joyascharms-tienda.web.app` y `https://joyascharms-tienda.web.app/catalogo/meta.csv`. Si las joyas no cargan o el inicio de sesión falla ahí, es porque esa dirección de prueba no está autorizada en Firebase. En el dominio real va a funcionar. Para probarlo también acá, agregá `joyascharms-tienda.web.app` en Authentication > Configuración > Dominios autorizados.
 
 4. **Publicación automática desde GitHub.** En la terminal:
 
