@@ -1,20 +1,20 @@
 # Mudanza de joyascharms.online de Netlify a Firebase Hosting
 
-La tienda pasa a Firebase Hosting, en el mismo proyecto `sthefyjoyasprod` que ya usa el sistema, como un **segundo sitio** llamado `joyascharms`. El dominio sigue siendo **joyascharms.online**. Publicar cambios en Firebase no gasta créditos.
+La tienda pasa a Firebase Hosting, en el mismo proyecto `sthefyjoyasprod` que ya usa el sistema, como un **segundo sitio** llamado `joyascharms-tienda`. El dominio sigue siendo **joyascharms.online**. Publicar cambios en Firebase no gasta créditos.
 
 La web actual en Netlify sigue funcionando hasta el paso 7, cuando se cambia el dominio.
 
 ## Qué cambia en el repositorio (rama `mudanza-firebase`)
 
 - `firebase.json`: configuración del sitio `tienda`, las mismas cabeceras de seguridad que `_headers` y las direcciones del catálogo. Ya **no** publica reglas de Firestore desde este repositorio: esas reglas viven en SistemaJoyas, y publicarlas desde acá habría reemplazado las del sistema.
-- `.firebaserc`: proyecto `sthefyjoyasprod` y sitio `joyascharms`.
+- `.firebaserc`: proyecto `sthefyjoyasprod` y sitio `joyascharms-tienda`.
 - `functions-tienda/`: el catálogo automático para Meta y TikTok como Cloud Function (`catalogoTienda`), con la misma lógica que la de Netlify. Las direcciones no cambian: `/catalogo/meta.csv` y `/catalogo/tiktok.csv`.
 - `.github/workflows/firebase-hosting.yml`: publica la web en Firebase cada vez que subís un cambio a `main`.
 - `netlify/` y `_headers` quedan hasta terminar la mudanza (paso 9).
 
 ## Parte A: preparar el sitio nuevo (la web actual no se toca)
 
-1. **Crear el sitio.** En la consola de Firebase, en el proyecto sthefyjoyasprod, entrá a Hosting y elegí "Agregar otro sitio". Usá el ID `joyascharms`. Si ese ID está ocupado, elegí otro y cambiá `joyascharms` por el tuyo en `.firebaserc`.
+1. **Crear el sitio.** Hecho: el sitio se llama `joyascharms-tienda` (el ID `joyascharms` estaba reservado por otro proyecto de Firebase).
 
 2. **Publicar el catálogo y la web.** En una terminal con Firebase CLI y la sesión iniciada (`firebase login`), dentro del repositorio en la rama `mudanza-firebase`:
 
@@ -40,7 +40,7 @@ La web actual en Netlify sigue funcionando hasta el paso 7, cuando se cambia el 
 
 ## Parte B: pasar el dominio sin cortar la web
 
-6. **Agregar el dominio en Firebase.** En Hosting, sitio `joyascharms`, elegí "Agregar dominio personalizado" y escribí `joyascharms.online`. Después agregá `www.joyascharms.online` con redirección a `joyascharms.online`. Si Firebase ofrece una configuración avanzada para dominios que ya están en uso, elegila: te deja preparar el certificado antes de mover la web.
+6. **Agregar el dominio en Firebase.** En Hosting, sitio `joyascharms-tienda`, elegí "Agregar dominio personalizado" y escribí `joyascharms.online`. Después agregá `www.joyascharms.online` con redirección a `joyascharms.online`. Si Firebase ofrece una configuración avanzada para dominios que ya están en uso, elegila: te deja preparar el certificado antes de mover la web.
 
 7. **Cambiar los registros DNS.** El dominio se maneja desde Namecheap. Ahí entrá a Domain List, después Manage en joyascharms.online, y mirá "Nameservers":
    - Si dice **Namecheap BasicDNS**, los registros se cambian en la pestaña **Advanced DNS** de Namecheap.
