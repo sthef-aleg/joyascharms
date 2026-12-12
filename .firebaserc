@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "sthefyjoyasprod"
+  },
+  "targets": {
+    "sthefyjoyasprod": {
+      "hosting": {
+        "tienda": ["joyascharms"]
+      }
+    }
+  }
+}

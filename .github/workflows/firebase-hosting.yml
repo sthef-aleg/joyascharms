@@ -1,0 +1,22 @@
+# Publica la tienda en Firebase Hosting (sitio "tienda") cada vez que se sube un cambio a main.
+# Necesita el secreto FIREBASE_SERVICE_ACCOUNT_STHEFYJOYASPROD en GitHub (ver MUDANZA-FIREBASE.md).
+# Solo publica la web. El catálogo (functions-tienda) se publica a mano cuando cambia.
+name: Publicar en Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STHEFYJOYASPROD }}
+          projectId: sthefyjoyasprod
+          target: tienda
+          channelId: live

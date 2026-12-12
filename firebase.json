@@ -1,19 +1,54 @@
 {
-  "firestore": {
-    "rules": "firestore.rules"
-  },
   "hosting": {
+    "target": "tienda",
     "public": ".",
+    "cleanUrls": false,
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "netlify/**",
+      "functions-tienda/**",
+      "firestore.rules",
+      "_headers",
+      "MUDANZA-FIREBASE.md",
+      "using System;.cs"
     ],
     "rewrites": [
       {
+        "source": "/catalogo/meta.csv",
+        "function": { "functionId": "catalogoTienda", "region": "us-central1" }
+      },
+      {
+        "source": "/catalogo/tiktok.csv",
+        "function": { "functionId": "catalogoTienda", "region": "us-central1" }
+      }
+    ],
+    "headers": [
+      {
         "source": "**",
-        "destination": "/index.html"
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        ]
+      },
+      {
+        "source": "**/*.@(jpg|jpeg|png|webp|gif|mp4)",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=86400" }
+        ]
       }
     ]
-  }
+  },
+  "functions": [
+    {
+      "source": "functions-tienda",
+      "codebase": "tienda",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log"]
+    }
+  ]
 }
