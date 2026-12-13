@@ -3,17 +3,129 @@
     "rules": "firestore.rules"
   },
   "hosting": {
+    "site": "joyascharms-tienda",
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "netlify/**",
+      "_headers",
+      "*.cs",
+      "functions/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors 'none'"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          }
+        ]
+      }
     ],
     "rewrites": [
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/catalogo/meta.csv",
+        "function": {
+          "functionId": "catalogo",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/catalogo/tiktok.csv",
+        "function": {
+          "functionId": "catalogo",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/collares",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/aros",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/charms-italianos",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/pulseras-italian-charms",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/pulseras",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/anillos",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/sets-de-joyas",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/relojes",
+        "function": {
+          "functionId": "categorias",
+          "region": "us-central1"
+        }
       }
-    ]
-  }
+    ],
+    "trailingSlash": false
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log"
+      ]
+    }
+  ]
 }
