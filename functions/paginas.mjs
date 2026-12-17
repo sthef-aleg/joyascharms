@@ -159,6 +159,7 @@ export async function renderCategory(key) {
     .cta{text-align:center;padding:40px 16px;margin-top:32px;border-top:1px solid #e7e5e4}.cta a{display:inline-block;background:#059669;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px}
     footer{background:#26331f;color:#a8a29e;font-size:13px;padding:24px 16px;text-align:center}footer a{color:#fde68a}
   </style>
+  <script src="/pixels.js"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -180,6 +181,7 @@ export async function renderCategory(key) {
     </section>
   </main>
   <footer>Sthefy Joyas · Asunción, Paraguay · <a href="/">Ver todo el catálogo</a></footer>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a&&window.trackStoreEvent)window.trackStoreEvent('Contact',[]);},true);</script>
 </body>
 </html>`;
 }

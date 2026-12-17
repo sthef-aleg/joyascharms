@@ -2,13 +2,29 @@
 // Para activarlos, pegá los ID entre las comillas. Si quedan vacíos, no se carga nada.
 window.TRACKING_CONFIG = {
   metaPixelId: '1604149171516966',// Ej: '123456789012345' (Administrador de eventos de Meta)
-  tiktokPixelId: 'DCBEHHBC77U0JHC47120'// Ej: 'C4AB12CD34EF56GH78IJ' (TikTok Ads Manager → Eventos web)
+  tiktokPixelId: 'DCBEHHBC77U0JHC47120',// Ej: 'C4AB12CD34EF56GH78IJ' (TikTok Ads Manager → Eventos web)
+  ga4Id: 'G-JMYF81YVSF'// Google Analytics 4, flujo web joyascharms.online
 };
 
 (function () {
   var cfg = window.TRACKING_CONFIG || {};
   var metaId = String(cfg.metaPixelId || '').trim();
   var tiktokId = String(cfg.tiktokPixelId || '').trim();
+  var ga4Id = String(cfg.ga4Id || '').trim();
+
+  // Google Analytics 4: visitas, origen del tráfico y clics en WhatsApp.
+  if (/^G-[A-Z0-9]{6,14}$/.test(ga4Id)) {
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga4Id;
+    document.head.appendChild(ga);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ga4Id);
+  }
+  // Nombres de evento de Meta/TikTok → nombres recomendados de GA4.
+  var GA4_EVENTS = { Contact: 'generate_lead', InitiateCheckout: 'begin_checkout', AddToCart: 'add_to_cart', ViewContent: 'view_item', Search: 'search' };
 
   if (/^\d{10,20}$/.test(metaId)) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -53,6 +69,16 @@ window.TRACKING_CONFIG = {
           });
         }
         window.ttq.track(eventName, ttParams);
+      }
+      if (window.gtag && ga4Id) {
+        var gaParams = { currency: 'PYG', value: total };
+        if (eventName === 'Contact') gaParams.method = 'whatsapp';
+        if (list.length) {
+          gaParams.items = list.map(function (it) {
+            return { item_id: String(it.id), item_name: it.name, price: Number(it.price) || 0, quantity: Number(it.quantity) || 1 };
+          });
+        }
+        window.gtag('event', GA4_EVENTS[eventName] || String(eventName).toLowerCase(), gaParams);
       }
     } catch (err) {
       console.warn('No se pudo registrar el evento', eventName, err);
