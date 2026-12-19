@@ -13,7 +13,8 @@
       "netlify/**",
       "_headers",
       "*.cs",
-      "functions/**"
+      "functions/**",
+      "tools/**"
     ],
     "headers": [
       {
