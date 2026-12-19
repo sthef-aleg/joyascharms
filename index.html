@@ -1253,15 +1253,6 @@
         .map((url, photoIndex) => ({ url, variantId: '', color: '', photoIndex }));
     }
 
-    // Miniatura liviana (WebP) vía Netlify Image CDN. Solo para fotos de Firebase Storage
-    // y solo en el sitio publicado; en local o con otras URLs devuelve la foto original.
-    function thumbUrl(url, width = 600) {
-      if (!url || !/^https:\/\/firebasestorage\.googleapis\.com\//.test(url)) return url;
-      const host = location.hostname;
-      if (host !== 'joyascharms.online' && host !== 'www.joyascharms.online' && !host.endsWith('.netlify.app')) return url;
-      return `/.netlify/images?url=${encodeURIComponent(url)}&w=${width}&fm=webp&q=75`;
-    }
-
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
@@ -1428,7 +1419,7 @@
         const photoUrl = productPhotos(product, item.colorVariantId)[0];
         if (photoUrl) {
           const image = document.createElement('img');
-          image.src = thumbUrl(photoUrl, 160);
+          image.src = photoUrl;
           image.alt = product.name;
           image.loading = 'lazy';
           image.className = 'h-14 w-14 shrink-0 rounded-lg bg-stone-100 object-cover';
@@ -1624,7 +1615,7 @@
         button.innerHTML = `
           <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-100">
             ${photoUrl
-              ? `<img src="${escapeHtml(thumbUrl(photoUrl, 300))}" alt="" class="h-full w-full object-cover" loading="lazy">`
+              ? `<img src="${escapeHtml(photoUrl)}" alt="" class="h-full w-full object-cover" loading="lazy">`
               : '<span aria-hidden="true" class="text-xl text-stone-400">◉</span>'}
           </span>
           <span class="min-w-0">
@@ -1690,7 +1681,7 @@
         card.innerHTML = `
           <div data-charm-drag-source="${escapeHtml(product.id)}" draggable="true" class="aspect-square cursor-grab bg-[#edf1e8] active:cursor-grabbing" aria-label="Foto de ${escapeHtml(product.name)}">
             ${imageUrl
-              ? `<img src="${escapeHtml(thumbUrl(imageUrl, 300))}" alt="" draggable="false" class="h-full w-full object-cover" loading="lazy">`
+              ? `<img src="${escapeHtml(imageUrl)}" alt="" draggable="false" class="h-full w-full object-cover" loading="lazy">`
               : `<div class="flex h-full items-center justify-center text-xs text-stone-400">Charm</div>`}
           </div>
           <div class="space-y-2 p-3">
@@ -1772,7 +1763,7 @@
           link.setAttribute('aria-current', String(index === selectedBraceletCharmIndex));
           link.setAttribute('aria-label', `Eslabón ${slot + 1}: ${product.name}${variant ? `, ${variant.color}` : ''}. Tocá para moverlo o quitarlo.`);
           link.insertAdjacentHTML('beforeend', imageUrl
-            ? `<img src="${escapeHtml(thumbUrl(imageUrl, 300))}" alt="" draggable="false" class="bracelet-link-charm">`
+            ? `<img src="${escapeHtml(imageUrl)}" alt="" draggable="false" class="bracelet-link-charm">`
             : `<span class="bracelet-link-charm flex items-center justify-center text-[8px] text-stone-500">Charm</span>`);
         } else {
           link.dataset.braceletSlot = String(index < 0 ? 0 : charmCount);
@@ -2037,7 +2028,7 @@
           <div class="store-product-card product-card-enter bg-white rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col group" style="--card-enter-delay:${Math.min(index, 8) * 35}ms" data-product-card="${escapeHtml(product.id)}" data-card-slide-index="0" data-card-active-variant="${escapeHtml(defaultColorVariantId)}">
             <div class="store-card-image relative block w-full aspect-square overflow-hidden">
               <button type="button" data-open-product="${escapeHtml(product.id)}" class="store-focus absolute inset-0 w-full h-full cursor-pointer" aria-label="Ver detalles de ${escapeHtml(product.name)}">
-                <img data-card-image src="${escapeHtml(thumbUrl(photoSrc))}" alt="${escapeHtml(product.name)}${firstSlide?.color ? `, color ${escapeHtml(firstSlide.color)}` : ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <img data-card-image src="${escapeHtml(photoSrc)}" alt="${escapeHtml(product.name)}${firstSlide?.color ? `, color ${escapeHtml(firstSlide.color)}` : ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
               </button>
               <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-900/75 text-stone-100 backdrop-blur-xs font-mono">${escapeHtml(product.sku)}</span>
@@ -2324,7 +2315,7 @@
       card.dataset.cardSlideIndex = String(normalizedIndex);
       card.dataset.cardActiveVariant = slide.variantId;
       const image = card.querySelector('[data-card-image]');
-      image.src = thumbUrl(slide.url);
+      image.src = slide.url;
       image.alt = `${product.name}${slide.color ? `, color ${slide.color}` : ''}`;
       const counter = card.querySelector('[data-card-photo-count]');
       if (counter) counter.textContent = `${normalizedIndex + 1} / ${slides.length}`;

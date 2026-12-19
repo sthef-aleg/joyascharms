@@ -1,4 +1,0 @@
-# Netlify Image CDN: permite achicar al vuelo las fotos del inventario (Firebase Storage).
-# Uso: /.netlify/images?url=<foto>&w=600&fm=webp
-[images]
-  remote_images = ["https://firebasestorage\\.googleapis\\.com/.*"]
