@@ -677,19 +677,43 @@
   </div>
 
   <div id="cart-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs hidden items-center justify-center p-4">
-    <section role="dialog" aria-modal="true" aria-labelledby="cart-title" class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[90vh]">
+    <section role="dialog" aria-modal="true" aria-labelledby="cart-title" class="bg-white rounded-3xl max-w-xl w-full overflow-y-auto shadow-2xl border border-stone-200 flex flex-col max-h-[90vh]">
       <div class="flex items-center justify-between p-5 border-b border-stone-100">
         <h2 id="cart-title" class="font-serif text-2xl font-bold text-stone-900">Mi carrito</h2>
         <button id="close-cart-button" type="button" aria-label="Cerrar carrito" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xl">×</button>
       </div>
-      <div id="cart-items" class="p-5 overflow-y-auto space-y-3"></div>
+      <div id="cart-items" class="p-5 space-y-3 shrink-0"></div>
       <div class="p-5 border-t border-stone-100 space-y-3">
         <p id="cart-stock-warning" class="hidden text-sm font-medium text-rose-700 bg-rose-50 rounded-xl p-3"></p>
-        <div class="flex items-center justify-between font-semibold text-stone-900">
-          <span>Total estimado</span>
-          <span id="cart-total" class="font-serif text-xl text-[#2d3d27]">₲ 0</span>
-        </div>
-        <p class="text-xs leading-relaxed text-stone-500">El pedido se confirma por WhatsApp. Este carrito no reserva stock; la disponibilidad se verifica al confirmar. El mensaje incluye enlaces para abrir las fotos de las piezas.</p>
+        <fieldset class="space-y-2">
+          <legend class="text-sm font-semibold text-stone-900 mb-2">¿Dónde lo recibís?</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer rounded-xl border border-stone-200 p-3 text-sm has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+              <input type="radio" name="ship-zone" value="asu" class="sr-only">
+              <span class="block font-semibold text-stone-900">Asunción y Central</span>
+              <span class="block text-xs text-stone-500">Delivery ₲ 25.000 · 24 a 48 h</span>
+            </label>
+            <label class="cursor-pointer rounded-xl border border-stone-200 p-3 text-sm has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+              <input type="radio" name="ship-zone" value="int" class="sr-only">
+              <span class="block font-semibold text-stone-900">Interior</span>
+              <span class="block text-xs text-stone-500">Multienvíos ₲ 30.000</span>
+            </label>
+          </div>
+          <label id="ship-place-wrap" class="hidden block">
+            <span id="ship-place-label" class="block text-xs font-medium text-stone-600 mb-1">Barrio</span>
+            <input id="ship-place" type="text" maxlength="60" autocomplete="address-level2" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" placeholder="Ej.: Villa Morra">
+          </label>
+        </fieldset>
+        <dl class="space-y-1 text-sm text-stone-700">
+          <div class="flex justify-between"><dt>Productos</dt><dd id="cart-subtotal">₲ 0</dd></div>
+          <div class="flex justify-between"><dt>Envío</dt><dd id="cart-shipping">Elegí la zona</dd></div>
+          <div class="flex items-center justify-between font-semibold text-stone-900 pt-1">
+            <dt>Total</dt>
+            <dd id="cart-total" class="font-serif text-xl text-[#2d3d27]">₲ 0</dd>
+          </div>
+        </dl>
+        <div id="cart-payment" class="hidden rounded-xl bg-amber-50 p-3 text-sm text-stone-800 space-y-1"></div>
+        <p class="text-xs leading-relaxed text-stone-500">El pedido se confirma por WhatsApp: primero verificamos el stock y te pasamos los datos para transferir. Este carrito no reserva stock.</p>
         <a id="send-cart-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="store-focus pointer-events-none opacity-50 w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2">
           <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Enviar pedido por WhatsApp
@@ -1465,8 +1489,26 @@
         ? 'La disponibilidad de uno o más productos cambió. Ajusta el carrito antes de enviar.'
         : '';
       warning.classList.toggle('hidden', !hasUnavailableItems);
+      const zone = document.querySelector('input[name="ship-zone"]:checked')?.value || '';
+      const place = document.getElementById('ship-place').value.trim();
+      const shipping = zone === 'asu' ? 25000 : zone === 'int' ? 30000 : 0;
+      const subtotal = total;
+      total = subtotal + shipping;
+      const deposit = Math.ceil(total * 0.3 / 100) * 100;
+      document.getElementById('ship-place-wrap').classList.toggle('hidden', !zone);
+      document.getElementById('ship-place-label').textContent = zone === 'int' ? 'Ciudad' : 'Barrio';
+      document.getElementById('ship-place').placeholder = zone === 'int' ? 'Ej.: Encarnación' : 'Ej.: Villa Morra';
+      document.getElementById('cart-subtotal').textContent = formatMoney(subtotal);
+      document.getElementById('cart-shipping').textContent = zone ? formatMoney(shipping) : 'Elegí la zona';
       document.getElementById('cart-total').textContent = formatMoney(total);
-      const checkoutDisabled = cart.length === 0 || hasUnavailableItems;
+      const payment = document.getElementById('cart-payment');
+      payment.classList.toggle('hidden', !zone);
+      payment.innerHTML = zone === 'asu'
+        ? `<p class="font-semibold">Seña 30% para confirmar: ${formatMoney(deposit)}</p><p>Saldo al recibir: ${formatMoney(total - deposit)}</p><p class="text-xs text-stone-500">La seña se paga por transferencia. Después de enviar el pedido, mandanos tu ubicación 📍 por WhatsApp.</p>`
+        : zone === 'int'
+          ? `<p class="font-semibold">Pagás el total por transferencia: ${formatMoney(total)}</p><p class="text-xs text-stone-500">Enviamos por Multienvíos cuando se confirma el pago.</p>`
+          : '';
+      const checkoutDisabled = cart.length === 0 || hasUnavailableItems || !zone;
       checkout.classList.toggle('pointer-events-none', checkoutDisabled);
       checkout.classList.toggle('opacity-50', checkoutDisabled);
       checkout.setAttribute('aria-disabled', String(checkoutDisabled));
@@ -1485,7 +1527,14 @@
         ...messageItems,
         ...designLines,
         ...(designLines.length ? [''] : []),
-        `Total estimado: ${formatMoney(total)}`,
+        `Productos: ${formatMoney(subtotal)}`,
+        zone === 'asu'
+          ? `Envío: Asunción y Central — ${formatMoney(shipping)}${place ? ` (barrio: ${place})` : ''}`
+          : `Envío: Interior por Multienvíos — ${formatMoney(shipping)}${place ? ` (ciudad: ${place})` : ''}`,
+        `Total: ${formatMoney(total)}`,
+        ...(zone === 'asu'
+          ? [`Seña 30%: ${formatMoney(deposit)} · Saldo al recibir: ${formatMoney(total - deposit)}`, 'Te mando mi ubicación por acá 📍']
+          : ['Pago: el total por transferencia antes del envío.']),
         'Entiendo que el stock no se reserva y que la disponibilidad se confirma por este medio.'
       ].join('\n');
       checkout.href = checkoutDisabled
@@ -2728,6 +2777,8 @@
       document.getElementById('close-cart-button').focus();
     });
     document.getElementById('close-cart-button').addEventListener('click', closeCart);
+    document.querySelectorAll('input[name="ship-zone"]').forEach(radio => radio.addEventListener('change', renderCart));
+    document.getElementById('ship-place').addEventListener('input', renderCart);
     document.getElementById('cart-modal').addEventListener('click', (event) => {
       if (event.target.id === 'cart-modal') closeCart();
     });
