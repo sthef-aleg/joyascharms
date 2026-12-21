@@ -1,0 +1,48 @@
+# Publica la web (Firebase Hosting, sitio joyascharms-tienda) cada vez que se sube algo a main.
+# También se puede lanzar a mano: GitHub > Actions > "Publicar en Firebase" > Run workflow.
+# Solo publica la web: las reglas de Firestore y las funciones se siguen publicando a mano.
+#
+# Necesita un secreto en GitHub (Settings > Secrets and variables > Actions):
+#   FIREBASE_SERVICE_ACCOUNT = el archivo JSON de la clave privada del proyecto
+#   sthefyjoyasprod (Consola de Firebase > Configuración > Cuentas de servicio).
+name: Publicar en Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_TOOLS: firebase-tools@16.0.1
+      PROJECT_ID: sthefyjoyasprod
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Credenciales de Firebase
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT en GitHub (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Publicar la web
+        run: npx -y "$FIREBASE_TOOLS" deploy --only hosting --project "$PROJECT_ID" --non-interactive
+
+      - name: Borrar credenciales
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
