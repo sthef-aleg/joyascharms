@@ -31,7 +31,9 @@ const GOOGLE_CATEGORY = {
 const MATERIAL_LABELS = {
   acero_quirurgico_316l: 'Acero', acero_dorado_pvd: 'Acero',
   acero_rose_gold: 'Acero', bijouterie_fina: 'Bijouterie fina',
-  cristal_strass: 'Cristal strass', perlas_fantasia: 'Perlas fantasía'
+  cristal_strass: 'Cristal strass', perlas_fantasia: 'Perlas fantasía',
+  tela: 'Tela', plastico: 'Plástico', metal: 'Metal', aleacion: 'Aleación',
+  resina: 'Resina', materiales_mixtos: 'Materiales mixtos'
 };
 
 function decode(value) {
