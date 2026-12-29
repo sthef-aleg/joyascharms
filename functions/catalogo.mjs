@@ -17,14 +17,15 @@ const CATEGORY_LABELS = {
   anillos: 'Anillos', collares: 'Collares y cadenas', aros: 'Aros y argollas',
   pulseras: 'Pulseras y esclavas', pulseras_italianos: 'Pulseras Italian Charms',
   tobilleras: 'Tobilleras', dijes: 'Dijes y medallas', charms_italianos: 'Charms',
-  sets: 'Sets y conjuntos', relojes: 'Relojes', accesorios: 'Accesorios'
+  sets: 'Sets y conjuntos', relojes: 'Relojes', ninos: 'Accesorios para niños',
+  accesorios: 'Accesorios'
 };
 
 // Google product category (lo usan Meta y TikTok para clasificar).
 const GOOGLE_CATEGORY = {
   anillos: '200', collares: '196', aros: '194', pulseras: '191', pulseras_italianos: '191',
   tobilleras: '189', dijes: '192', charms_italianos: '192', sets: '6463', relojes: '201',
-  accesorios: '188'
+  ninos: '188', accesorios: '188'
 };
 
 const MATERIAL_LABELS = {
