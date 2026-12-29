@@ -68,11 +68,15 @@ function toCard(product) {
   const variants = Array.isArray(product.colorVariants) ? product.colorVariants.filter(v => v && v.id) : [];
   const images = [...validImages(product.imageUrls), ...validImages([product.imageUrl]), ...variants.flatMap(v => validImages(v.photos))];
   const prices = [Number(product.sellingPrice), ...variants.map(v => Number(v.sellingPrice))].filter(n => n > 0);
+  // Precio anterior del mismo ítem que da el precio mostrado; solo si es un descuento real.
+  const price = Math.min(...prices);
+  const before = Math.max(0, ...[product, ...variants]
+    .filter(item => Number(item.sellingPrice) === price).map(item => Number(item.previousPrice) || 0));
   const stock = variants.length ? variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) : Number(product.stock) || 0;
   const name = cleanName(product.name);
   if (!name || THIRD_PARTY.test(name) || !images.length || !prices.length || stock <= 0) return null;
   return {
-    id: product.id, name, image: images[0], price: Math.min(...prices),
+    id: product.id, name, image: images[0], price, before: before > price ? before : 0,
     url: `${SITE}/?pieza=${encodeURIComponent(product.id)}`
   };
 }
@@ -116,7 +120,7 @@ export async function renderCategory(key) {
         <a href="${esc(p.url)}">
           <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">
           <h2>${esc(p.name)}</h2>
-          <p class="price">${money(p.price)}</p>
+          <p class="price">${p.before ? `<s><span class="sr">Precio anterior: </span>${money(p.before)}</s> ` : ''}${money(p.price)}${p.before ? ` <b>-${Math.round((1 - p.price / p.before) * 100)}%</b>` : ''}</p>
           <span class="btn">Ver y pedir</span>
         </a>
       </li>`).join('');
@@ -155,7 +159,7 @@ export async function renderCategory(key) {
     ul.grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
     .card a{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid #e7e5e4;border-radius:16px;overflow:hidden;text-decoration:none}
     .card img{width:100%;aspect-ratio:1;object-fit:cover;background:#f5f5f4}.card h2{font-size:14px;font-weight:600;margin:10px 12px 4px;line-height:1.35;flex:1}
-    .price{margin:0 12px 8px;font-weight:700}.btn{margin:0 12px 12px;text-align:center;background:#3b4d33;color:#fff;border-radius:10px;padding:8px;font-size:13px;font-weight:700}
+    .price{margin:0 12px 8px;font-weight:700}.price s{font-weight:400;font-size:13px;color:#57534e}.price b{font-size:12px;background:#be123c;color:#fff;border-radius:6px;padding:1px 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.btn{margin:0 12px 12px;text-align:center;background:#3b4d33;color:#fff;border-radius:10px;padding:8px;font-size:13px;font-weight:700}
     .cta{text-align:center;padding:40px 16px;margin-top:32px;border-top:1px solid #e7e5e4}.cta a{display:inline-block;background:#059669;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px}
     footer{background:#26331f;color:#a8a29e;font-size:13px;padding:24px 16px;text-align:center}footer a{color:#fde68a}
   </style>
