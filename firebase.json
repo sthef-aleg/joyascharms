@@ -9,6 +9,8 @@
       "firebase.json",
       "firestore.rules",
       "**/.*",
+      ".git/**",
+      "**/.*/**",
       "**/node_modules/**",
       "netlify/**",
       "_headers",
